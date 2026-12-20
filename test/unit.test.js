@@ -125,3 +125,26 @@ test('updateVideo merges onto current snippet/status and keeps publishAt only wh
     globalThis.fetch = realFetch;
   }
 });
+
+test('client JSON override: env file beats config.json, env id beats file', async () => {
+  const { oauthClient } = await import('../src/config.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ytmcp-client-'));
+  const f = path.join(dir, 'client_secret.json');
+  fs.writeFileSync(f, JSON.stringify({ installed: { client_id: 'file-id', client_secret: 'file-secret' } }));
+  const saved = { id: process.env.YT_MCP_CLIENT_ID, file: process.env.YT_MCP_CLIENT_FILE };
+  try {
+    delete process.env.YT_MCP_CLIENT_ID;
+    process.env.YT_MCP_CLIENT_FILE = f;
+    assert.deepEqual(oauthClient(), { clientId: 'file-id', clientSecret: 'file-secret' });
+    process.env.YT_MCP_CLIENT_ID = 'env-id';
+    assert.equal(oauthClient().clientId, 'env-id');
+    delete process.env.YT_MCP_CLIENT_ID;
+    delete process.env.YT_MCP_CLIENT_FILE;
+    fs.writeFileSync(path.join(process.env.YT_MCP_HOME, 'config.json'), JSON.stringify({ clientFile: f }));
+    assert.equal(oauthClient().clientId, 'file-id');
+  } finally {
+    fs.rmSync(path.join(process.env.YT_MCP_HOME, 'config.json'), { force: true });
+    if (saved.id) process.env.YT_MCP_CLIENT_ID = saved.id;
+    if (saved.file) process.env.YT_MCP_CLIENT_FILE = saved.file; else delete process.env.YT_MCP_CLIENT_FILE;
+  }
+});

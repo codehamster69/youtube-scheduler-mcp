@@ -26,14 +26,30 @@ function readConfigFile() {
   }
 }
 
-// Resolution order: environment, config.json, built-in defaults.
+// Reads a client JSON downloaded from Google Cloud Console
+// ({"installed": {"client_id", "client_secret"}}) or a flat {clientId, clientSecret}.
+export function readClientFile(file) {
+  let json;
+  try {
+    json = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new Error(`Could not read OAuth client file ${file}: ${err.message}`);
+  }
+  const c = json.installed || json.web || json;
+  return { clientId: c.client_id || c.clientId, clientSecret: c.client_secret || c.clientSecret };
+}
+
+// Resolution order: YT_MCP_CLIENT_ID/SECRET env, YT_MCP_CLIENT_FILE env,
+// config.json ("clientFile" path, or inline clientId/clientSecret), built-in defaults.
 export function oauthClient() {
-  const file = readConfigFile();
-  const clientId = process.env.YT_MCP_CLIENT_ID || file.clientId || DEFAULT_CLIENT_ID;
-  const clientSecret = process.env.YT_MCP_CLIENT_SECRET ?? file.clientSecret ?? DEFAULT_CLIENT_SECRET;
+  const cfg = readConfigFile();
+  const clientFile = process.env.YT_MCP_CLIENT_FILE || cfg.clientFile;
+  const fromFile = clientFile ? readClientFile(clientFile) : {};
+  const clientId = process.env.YT_MCP_CLIENT_ID || fromFile.clientId || cfg.clientId || DEFAULT_CLIENT_ID;
+  const clientSecret = process.env.YT_MCP_CLIENT_SECRET ?? fromFile.clientSecret ?? cfg.clientSecret ?? DEFAULT_CLIENT_SECRET;
   if (!clientId) {
     throw new Error(
-      'No OAuth client ID configured. Set YT_MCP_CLIENT_ID, add "clientId" to ' +
+      'No OAuth client ID configured. Set YT_MCP_CLIENT_ID or YT_MCP_CLIENT_FILE, add "clientId" or "clientFile" to ' +
         path.join(configDir(), 'config.json') +
         ', or install a release that ships the built-in client. See README.'
     );

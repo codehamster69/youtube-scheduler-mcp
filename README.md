@@ -113,7 +113,9 @@ If you want your own quota, or you're running a fork:
    { "clientId": "1234-abc.apps.googleusercontent.com", "clientSecret": "GOCSPX-..." }
    ```
 
-Environment variables win over `config.json`, which wins over the built-in client.
+   or point at the client JSON you downloaded from Google Cloud Console, with `"env": { "YT_MCP_CLIENT_FILE": "/path/to/client_secret.json" }` or `{ "clientFile": "/path/to/client_secret.json" }` in `config.json`.
+
+Order of precedence: `YT_MCP_CLIENT_ID`/`YT_MCP_CLIENT_SECRET`, then `YT_MCP_CLIENT_FILE`, then `config.json`, then the built-in client.
 
 ---
 
