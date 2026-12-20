@@ -1,0 +1,41 @@
+{
+  "name": "youtube-scheduler-mcp",
+  "version": "0.1.0",
+  "description": "MCP server to upload, schedule and manage YouTube videos and live streams from Claude, with one-click Google sign-in.",
+  "type": "module",
+  "bin": {
+    "youtube-scheduler-mcp": "src/index.js"
+  },
+  "main": "src/index.js",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node src/index.js",
+    "auth": "node src/index.js auth",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "youtube",
+    "youtube-data-api",
+    "scheduling",
+    "live-streaming",
+    "claude"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codehamster69/youtube-scheduler-mcp.git"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}
